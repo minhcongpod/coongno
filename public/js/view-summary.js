@@ -13,10 +13,10 @@ function sumView(){
   const txsFor = (P, cur) => {
   const order = [...(cur ? R.txs : []).map(t => ({ ...t, key: txKey(t), done: false })), ...P.pays.map(p => ({ from: p.from, to: p.to, amount: p.amt, key: 'p:' + p.id, done: true }))].sort((a, b) => (isMine(b) - isMine(a)) || (a.done - b.done) || b.amount - a.amount);
   if (cur) { const pk = t => t.from + '>' + t.to; if (!txPin) txPin = { gid: G.id, v: 'sum', ord: order.map(pk) }; else { const ix = t => { const i = txPin.ord.indexOf(pk(t)); return i < 0 ? 1e9 : i; }; order.sort((a, b) => ix(a) - ix(b)); order.forEach(t => { if (!txPin.ord.includes(pk(t))) txPin.ord.push(pk(t)); }); } }   // khoản của mình lên trên cùng, rồi chưa chuyển trước, đã chuyển (g.pays) xuống dưới
-  const txn = id => meM && id === meM.id ? 'Bạn' : nm(id);
+  const txn = id => !BILL && meM && id === meM.id ? 'Bạn' : nm(id), txs1 = id => `<span data-nm="${esc(nm(id))}">${esc(txn(id))}</span>`;   // POD 24/12: link bill và ảnh xuất ra ghi tên thật, không ghi Bạn
   return order.length ? `<div class="txcard"><h2>Ai chuyển cho ai?</h2><div class="txs">${order.map(t => {
     const done = t.done, can = !BILL && (!(P.cut && done) || cur) && (   /* POD 26/11: dòng đã tích ở đợt đã chốt chỉ bỏ được ở đợt vừa chốt (chưa có khoản mới) */!meM || isMine(t) || canDelG(G));   // tích được khoản liên quan tới mình; người tạo nhóm tích được mọi khoản (POD 25/11)
-    const inner = `<span class="ck">${svg('i-check')}</span><span class="w"><span class="pair"><span>${esc(txn(t.from))}</span>${svg('i-arrow')}<span>${esc(txn(t.to))}</span></span></span>
+    const inner = `<span class="ck">${svg('i-check')}</span><span class="w"><span class="pair">${txs1(t.from)}${svg('i-arrow')}${txs1(t.to)}</span></span>
       <span class="amt">${fmt(t.amount)}</span>`;
     if (can && !done && t.from === FUND && t.amount > R.fund.left + 500) return `<button class="tx short" data-txshort="${fmt(Math.max(0, Math.round(R.fund.left / 1000) * 1000))}" aria-disabled="true">${inner}</button>`;   // POD 26/11: quỹ không đủ tiền thì dòng Quỹ chung → thành viên vẫn hiện nhưng không tích được
     return can ? `<button class="tx ${done ? 'done' : ''}" data-tx="${esc(t.key)}" aria-pressed="${done}">${inner}</button>` : `<div class="tx other ${done ? 'done' : ''}" aria-disabled="true">${inner}</div>`;
