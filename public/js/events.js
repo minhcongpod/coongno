@@ -69,28 +69,16 @@ document.addEventListener('click', e => {
   if (d.lgo) { lgGo(d.lgo); return; }   // bấm thông báo: mở nhóm đúng ngày
   if (t.id === 'lAcct') { adraft = { from: 'list', name: root.acct?.name || '', avatar: root.acct?.avatar || '' }; acSt = { h: root.acct?.handle || '', st: 'ok' }; go('acct'); return; }
   if (d.ltab) { listTab = d.ltab; render(); return; }
-  if (d.gopen) { G = root.groups.find(g => g.id === +d.gopen); if (!G) return; calDay = null; calST = null; calGo = null; calQ = null; fundOpen = false; go('cal'); return; }
+  if (d.gopen) { G = root.groups.find(g => g.id === +d.gopen); if (!G) return; calDay = null; calQ = null; fundOpen = false; go('cal'); return; }
   if (t.id === 'gBack') { go('list'); return; }
   if (t.id === 'kBack') { kAdd = false; kEdit = null; go('cal'); return; }
   if (t.id === 'kOpen') { go('kho'); if (kAdd && !kEdit) $('#itName')?.focus({ preventScroll: true }); return; }
   if (d.fundopen2 !== undefined) { fundOpen = !fundOpen; rerender(); return; }
-  if (d.cday) { const wasMonth = !calDay; const r0 = wasMonth ? t.closest('.cweek')?.getBoundingClientRect().top : null;
-    calDay = d.cday; rerender();   // bấm ngày ở lịch tháng: tuần đó trượt lên dưới hàng thứ, các khoản trong ngày hiện ra
-    if (wasMonth && r0 != null && !RMO) { const w = $('.cgrid .cweek'); if (w) w.animate([{ transform: `translateY(${r0 - w.getBoundingClientRect().top}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      $('.ctl')?.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: 140, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }
-    return; }
-  if (d.cfull !== undefined) { const was = calDay, w0 = $('.cgrid .cweek'), r0 = w0?.getBoundingClientRect().top;   // bấm "‹ Tháng 11": ngược với bấm ngày — tuần đang chọn trượt xuống về chỗ cũ trong lịch tháng, các tuần khác hiện dần
-    $('.ctl')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120 });
-    if (was) calGo = `${+was.slice(0, 4)}-${+was.slice(5, 7) - 1}`; calDay = null; rerender();
-    if (was && r0 != null && !RMO) { const sc = $('#cScroll'), c = sc?.querySelector(`[data-cday="${was}"]`), w = c?.closest('.cweek');
-      if (w) { const r1 = w.getBoundingClientRect().top; if (r1 > sc.getBoundingClientRect().bottom - w.offsetHeight) { sc.scrollTop += r1 - sc.getBoundingClientRect().top - 120; }   // tuần nằm khuất dưới thì cuộn lên cho thấy
-        const dy = r0 - w.getBoundingClientRect().top;
-        w.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
-        sc.querySelectorAll('.cweek, .cmon h3').forEach(x => { if (x !== w) x.animate([{ opacity: 0, transform: `translateY(${x.compareDocumentPosition(w) & 4 ? -16 : 16}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }); } }
-    return; }
+  if (d.cday) { calDay = d.cday; rerender(); return; }   // bấm một ngày trong hàng tuần: hiện các khoản của ngày đó
+  if (d.cadd !== undefined) { addSheet('exp'); return; }   // nút Thêm khoản chi ở ngày trống
   if (d.cqx !== undefined) { const q = $('#calQ'); if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); } return; }
-  if (d.csearch !== undefined) { calQ = ''; calDay = null; rerender(); const q = $('#calQ'); q?.focus(); return; }
-  if (d.ctoday !== undefined) { const n = new Date(); if (calDay) { calDay = todayISO(); rerender(); } else { const sc = $('#cScroll'), b = sc?.querySelector(`[data-mon="${n.getFullYear()}-${n.getMonth()}"]`); if (b) sc.scrollTo({ top: b.offsetTop, behavior: 'smooth' }); } return; }
+  if (d.csearch !== undefined) { calQ = ''; rerender(); const q = $('#calQ'); q?.focus(); return; }
+  if (d.ctoday !== undefined) { calDay = todayISO(); rerender(); return; }
   if (d.cent) { const [k, id] = d.cent.split(':'); if (k === 'kho') { itemSheet(+id); return; } addSheet(k === 'top' ? 'top' : 'exp', +id); return; }
   if (asd && d.atab) { if (asd.tab !== d.atab) { const keep = { name: asd.name, day: asd.day, who: asd.who }; asd = { ...asd, tab: d.atab, ...keep, edit: null }; drawAdd(); } return; }
   if (asd && d.awall !== undefined) { const mem = G.members.filter(m => !m.left); asd.who = asd.who.length === mem.length ? [] : mem.map(m => m.id); drawAdd(); return; }
@@ -169,7 +157,7 @@ document.addEventListener('click', e => {
       { const f = G.fund || {}, ps = Object.entries(f.contrib || {}).map(([id, amt]) => ({ id: +id, amt: Number(amt) || 0 })).filter(p => p.amt > 0);   // POD 25/11: góp quỹ lúc tạo nhóm = một lần Góp quỹ vào ngày tạo nhóm
         if (ps.length) { (f.adds ||= []).push({ id: G.id + 7, at: G.at, ps, by: myUid(), byName: root.acct?.name || '', ct: G.at }); f.contrib = {}; } }
       logAct(G, 'group', `Tạo nhóm "${G.name}"`); root.groups.unshift(G); save(); shareGroup(G);
-      calDay = null; calST = null; calGo = null; calQ = null; fundOpen = false; go('cal');   // v2 (Figma 410:635): tạo xong vào thẳng trang chi tiết nhóm (lịch tháng), chưa có khoản chi nào
+      calDay = null; calQ = null; fundOpen = false; go('cal');   // v2 (Figma 410:635): tạo xong vào thẳng trang chi tiết nhóm (lịch tuần hiện tại), chưa có khoản chi nào
     }
     return;
   }
