@@ -326,6 +326,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .tbl .advb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}.tbl .rlb{display:block;width:100%;text-align:left;font:inherit;color:inherit}.tbl .rlb small:not(.ta){font-size:10px;line-height:16px;font-weight:500;color:var(--text-2)}   /* dòng bấm được: mở bảng chi tiết */
 .tbl small.ta{font-size:14px;line-height:18px;font-weight:700;color:var(--yellow);white-space:nowrap}.tbl small.ta .td{display:inline-block;margin-left:4px;font-size:10px;line-height:16px;font-weight:500;color:var(--text-2);white-space:nowrap}   /* ngày xám nhỏ hơn 2 cỡ (12px); không vừa dòng thì cả cụm ' • 18/11' xuống dòng dưới */
 .tbl small{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--mute)}.tbl.mefirst tr > :nth-child(2),.tbl .me{box-shadow:inset 0 0 0 999px rgba(255,204,0,.1)}.tbl.mefirst th:nth-child(2) span,.tbl th.me span{color:var(--yellow)}   /* cột của tài khoản mình: nền vàng nhạt, tên vàng */
+.tbl.oth tr > :last-child{width:104px;min-width:104px;max-width:104px}   /* cột gộp "N người khác" (link bill, ảnh) */
 .tbl .c-g{color:var(--green)}.tbl .c-r{color:var(--red)}.tbl .c-p{color:var(--pink)}.tbl .c-m{color:var(--text-3)}
 .tbl thead tr > :first-child{border-top-left-radius:32px}.tbl tr.fin > :first-child{border-bottom-left-radius:32px;background:var(--surface-3)}
 .tbl tr.sum td{border-top:1px solid var(--line-2)}
@@ -449,6 +450,7 @@ body:has(.sumv) .bar .btn{height:50px}   /* Figma 24: 2 nút cao 50 */
 .ski{display:flex;align-items:center;gap:16px}.skr{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:18px}.skr span{color:var(--text-2);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skr b{font-weight:700;color:var(--text);font-variant-numeric:normal;white-space:nowrap}.skr b i{font-style:normal;color:inherit}   /* Figma 24: tên xám, số còn/tổng trắng */
 .skb{display:block;flex:none;width:70px;height:4px;border-radius:100px;background:var(--line);overflow:hidden}.skb i{display:block;height:100%;border-radius:100px;background:var(--yellow)}
+.txcard .tx.grp{gap:16px}.tx.grp .gp{flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:700;overflow-wrap:anywhere}.tx.grp .gp svg{display:inline-block;width:14px;height:14px;margin:0 4px;vertical-align:-2px;color:var(--mute)}.tx.grp .nb{white-space:nowrap}.tx.grp .amt{text-align:right}.tx.grp .amt small{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--text-2)}   /* link bill, ảnh: gộp người chuyển cùng số tiền */
 /* QR thanh toán: nền ảnh trắng để quét được; cao tối đa 440 (ảnh chụp cả màn hình). Không dùng object-fit: html2canvas không vẽ đúng */
 .qrbox{margin-top:-4px}
 .qrcard{background:var(--card);border-radius:32px;padding:16px;display:flex;flex-direction:column;gap:12px}
