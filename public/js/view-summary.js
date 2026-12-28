@@ -2,10 +2,11 @@
 const pRange = P => { const ts = [...P.exps.map(e => e.at), ...P.adds.map(a => a.at || a.ct)].filter(Boolean).map(t => new Date(t)).sort((a, b) => a - b); if (!ts.length) return 'Đợt mới';
   const a = ts[0], b = ts[ts.length - 1], d = x => x.getDate(), m = x => x.getMonth() + 1;
   return d(a) === d(b) && m(a) === m(b) ? `${d(a)}/${m(a)}` : m(a) === m(b) ? `${d(a)}-${d(b)}/${m(b)}` : `${d(a)}/${m(a)}-${d(b)}/${m(b)}`; };
+const billSub = () => { const t = new Date(); return `${G.members.length} thành viên · ${p2(t.getDate())}/${p2(t.getMonth() + 1)}/${t.getFullYear()}`; };   // dòng dưới tên nhóm ở link bill và ảnh (POD 28/12): số thành viên · ngày xem / xuất ảnh
 const sumOpen = new Set();   // các đợt cũ đang mở xem (đợt hiện tại luôn mở, không có mũi tên)
 /* cmp = bản gọn cho link bill và ảnh xuất ra (POD 28/12): người có mọi số giống nhau gộp vào cột cuối "N người khác"; người chuyển cùng số tiền cho cùng một người gộp một dòng, không có ô tích */
 function sumView(cmp = !!BILL, tx = !cmp){   // tx: có card Ai chuyển cho ai không. POD 28/12: link bill và ảnh Tải ảnh không có; chỉ ảnh xuất riêng của card đó (nhấn giữ) mới có
-  const head = `<header class="ghead shead">${BILL ? '' : `<button class="circ back" id="sBack" aria-label="Quay lại nhập">${svg('i-back')}</button>`}<div class="ttl3"><div class="r1"><h1>Tổng kết</h1><svg class="wm" viewBox="0 0 135 27" role="img" aria-label="Coong Nợ"><use href="#i-logo"/></svg></div><span class="sub">${esc(G.name)}</span></div></header>`;   // chữ Tổng kết + tên nhóm căn trái, logo bên phải
+  const head = `<header class="ghead shead">${BILL ? '' : `<button class="circ back" id="sBack" aria-label="Quay lại nhập">${svg('i-back')}</button>`}<div class="ttl3"><div class="r1"><h1>${BILL ? esc(G.name || 'Tổng kết') : 'Tổng kết'}</h1><svg class="wm" viewBox="0 0 135 27" role="img" aria-label="Coong Nợ"><use href="#i-logo"/></svg></div><span class="sub">${BILL ? billSub() : esc(G.name)}</span></div></header>`;   // chữ Tổng kết + tên nhóm căn trái, logo bên phải
   if (!R.grand) return `<section class="view">${head}<p class="note">${BILL ? 'Bill này chưa có khoản chi nào.' : 'Chưa có khoản chi nào. Quay lại, thêm khoản chi và chọn người chi tiền.'}</p></section>`;
   const fundBox = sumCards(R);   // Figma 24: Quỹ chung luôn mở + thẻ Còn trong kho (mỗi đồ còn/tổng + thanh)
   const warns = R.warns.map(w => `<p class="note" style="color:var(--yellow);padding:16px 20px;text-align:left;font-size:14px;line-height:18px">${esc(w)}</p>`).join('');
