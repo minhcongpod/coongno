@@ -57,10 +57,10 @@ function sumView(cmp = !!BILL, tx = !cmp){   // tx: có card Ai chuyển cho ai 
       return P.pays.some(x => x.from === id) ? 'Đã trả' : 'Đã nhận'; };
     const netP = id => ((C || S).nets.find(x => x.id === id) || { net: 0 }).net;
     let oth = 0;   // số người đã gộp vào cột cuối (mem[mem.length - 1] là người đại diện)
-    if (cmp && mem.length > 1) {   // chỉ gộp nhóm đông nhất: các cột còn lại đều có tên nên "N người khác" luôn rõ là ai
+    if (mem.length > 1) {   // cả trong app lẫn bill, ảnh (POD 28/12); trong app cột của mình luôn để riêng. Chỉ gộp nhóm đông nhất: các cột còn lại đều có tên nên "N người khác" luôn rõ là ai
       const b0 = bearOf(mem), pd = id => P.pays.reduce((t, x) => t + (x.to === id ? Number(x.amt) || 0 : 0) - (x.from === id ? Number(x.amt) || 0 : 0), 0), gs = new Map();
-      mem.forEach((m, i) => { const k = JSON.stringify([K(S.fund.contribs?.[m.id] || 0), P.adds.map(a => K(Number(tps(a).find(x => x.id === m.id)?.amt) || 0)), K(stList.reduce((t, e) => t + S.detail[e.id].pays.filter(f => f.id === m.id).reduce((u, f) => u + Number(f.amt), 0), 0)), b0.map(b => [K(b.v[i].n), b.v[i].pink]), K(netP(m.id)), K(pd(m.id)), lab(m.id)]); if (gs.has(k)) gs.get(k).push(m); else gs.set(k, [m]); });
-      const big = [...gs.values()].reduce((a, b) => b.length > a.length ? b : a);
+      mem.forEach((m, i) => { if (m === meM) return; const k = JSON.stringify([K(S.fund.contribs?.[m.id] || 0), P.adds.map(a => K(Number(tps(a).find(x => x.id === m.id)?.amt) || 0)), K(stList.reduce((t, e) => t + S.detail[e.id].pays.filter(f => f.id === m.id).reduce((u, f) => u + Number(f.amt), 0), 0)), b0.map(b => [K(b.v[i].n), b.v[i].pink]), K(netP(m.id)), K(pd(m.id)), lab(m.id)]); if (gs.has(k)) gs.get(k).push(m); else gs.set(k, [m]); });
+      const big = [...gs.values()].reduce((a, b) => b.length > a.length ? b : a, []);
       if (big.length > 1) { oth = big.length; mem = [...mem.filter(m => !big.includes(m)), big[0]]; }
     }
     const bear = bearOf(mem);
