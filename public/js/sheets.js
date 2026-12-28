@@ -43,10 +43,10 @@ function closeSheet(){
   if ($('#sheet').hidden) return; $('#sheet').hidden = true;
   if (['group', 'cal', 'kho'].includes(view)) rerender();
 }
-function confirmDlg(title, body, okAttr, okText = 'Xóa'){
+function confirmDlg(title, body, okAttr, okText = 'Xóa', okCls = 'danger'){
   closeDlg();
   const el = document.createElement('div'); el.className = 'dlg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-  el.innerHTML = `<div class="dbox"><h3>${title}</h3><p>${body}</p><div class="acts"><button class="btn quiet" data-dlgclose>Thôi</button><button class="btn danger" ${okAttr}>${okText}</button></div></div>`;
+  el.innerHTML = `<div class="dbox"><h3>${title}</h3><p>${body}</p><div class="acts"><button class="btn quiet" data-dlgclose>Thôi</button><button class="btn ${okCls}" ${okAttr}>${okText}</button></div></div>`;
   el.addEventListener('click', e => { if (e.target === el) closeDlg(); });
   document.body.appendChild(el);
 }

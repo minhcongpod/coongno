@@ -452,6 +452,11 @@ body:has(.sumv) .bar .btn{height:50px}   /* Figma 24: 2 nút cao 50 */
 .skb{display:block;flex:none;width:70px;height:4px;border-radius:100px;background:var(--line);overflow:hidden}.skb i{display:block;height:100%;border-radius:100px;background:var(--yellow)}
 .txcard .tx.grp{gap:16px}.tx.grp .gp{flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:700;overflow-wrap:anywhere}.tx.grp .gp svg{display:inline-block;width:14px;height:14px;margin:0 4px;vertical-align:-2px;color:var(--mute)}.tx.grp .nb{white-space:nowrap}.tx.grp .amt{text-align:right}.tx.grp .amt small{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--text-2)}   /* link bill, ảnh: gộp người chuyển cùng số tiền */
 .sumv .shead .ttl3{flex:1;min-width:0}.sumv .shead .r1{gap:16px;align-items:flex-start}.sumv .shead .r1 h1{flex:1;min-width:0;white-space:normal;overflow:visible;text-align:left;overflow-wrap:anywhere}.sumv .shead .r1 .wm{flex:none}   /* tên nhóm dài thì xuống dòng, không đẩy logo ra ngoài */
+/* Chốt sổ cuối trang Tổng kết (chủ nhóm) */
+.cutbox{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;box-sizing:border-box;margin-top:-4px;border-radius:100px;background:rgba(255,255,255,.1);color:var(--text);font-size:16px;line-height:20px;font-weight:700}.cutbox svg{width:20px;height:20px}
+.cutbox.done{justify-content:space-between;background:var(--card);padding:0 8px 0 20px}.cutbox.done span{display:flex;align-items:center;gap:8px;color:var(--green);font-size:14px}.cutbox.done button{height:44px;padding:0 12px;font-size:14px;font-weight:700;color:var(--text-2)}
+.okc{display:flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--green);color:var(--ink)}.cutbox .okc svg{width:16px;height:16px}.dbox p:empty{display:none}
+.dbox .btn.yel{background:var(--yellow);color:var(--ink)}
 /* QR thanh toán: nền ảnh trắng để quét được; cao tối đa 440 (ảnh chụp cả màn hình). Không dùng object-fit: html2canvas không vẽ đúng */
 .qrbox{margin-top:-4px}
 .qrcard{background:var(--card);border-radius:32px;padding:16px;display:flex;flex-direction:column;gap:12px}
