@@ -114,6 +114,7 @@ Thứ tự nạp trong `index.html` (file sau dùng được mọi thứ file tr
 | `view-group-form.js` | Trang Tạo / Sửa nhóm (`formView`, `fundForm`, thành viên). |
 | `view-account.js` | Đặt tên lần đầu, đăng nhập, mã PIN, trang Tài khoản. |
 | `view-log.js` | Lịch sử hoạt động và Thông báo (`logView`, `notiView`, chung `lgDays`). |
+| `qr.js` | QR thanh toán của nhóm: tải lên, đổi, xóa, tải về, vẽ khối `#qrBox` ở cuối Tổng kết. |
 | `view-summary.js` | Trang Tổng kết (`sumView`, `sumCards`). |
 | `share-image.js` | Xuất ảnh: nhấn giữ thẻ ở Tổng kết (`pressSumCard`), `screenshot()` dùng html2canvas. |
 | `sheets.js` | Bảng đáy `openSheet`/`closeSheet`, hộp xác nhận `confirmDlg`, các bảng chỉ xem. |
@@ -262,3 +263,4 @@ Link test riêng: kênh preview `v2` (workflow `.github/workflows/preview-v2.yml
 - **Góp quỹ ban đầu (7A):** không còn ở Chỉnh sửa nhóm; `migContrib` đổi `g.fund.contrib` thành một lần Góp quỹ (id = g.id + 7) vào ngày tạo nhóm.
 - **Bảng đáy chỉ xem:** khoản chi / góp quỹ (`.rsheet`, Figma 532:4783), đồ (`itemSheet` dùng `kForm(it, ro)`, Figma 532:3371). `openSheet` xoá class cũ (asheet/aro/rsheet/ksheet/iro) mỗi lần mở.
 - **Nhóm ví dụ:** `/?demo` thêm "Cẩu Lông (ví dụ)" (dữ liệu bill 712489), `/?demo=reset` đặt lại.
+- **QR thanh toán (POD 28/12, dev):** cuối trang Tổng kết người tạo nhóm có nút "Upload QR thanh toán"; có QR thì hiện card kèm Đổi / Xóa (chỉ người tạo). Link bill và ảnh Tải ảnh có QR thì hiện (chỉ ảnh, không có tiêu đề "QR thanh toán"), không có thì không hiện gì. Ảnh nằm ở bản ghi riêng `books/bilqr…` (`g.qr` = mã, có trong `metaOf`), rule sẵn có chỉ cho tạo không cho sửa nên không cần deploy rule. Xóa / đổi QR chỉ gỡ khỏi nhóm, bản ghi ảnh cũ vẫn nằm trên máy chủ (app không có quyền xóa). Thử: `node tools/qr-test.js <ảnh-qr.png>` (Firestore giả trong bộ nhớ).

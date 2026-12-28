@@ -65,7 +65,7 @@ function sumView(){
     return `<div class="pgrp"><div class="tblw"><table class="tbl${meCol ? ' mefirst' : ''}"><thead><tr><th class="pth">${cur ? `<span class="phd">${hd}</span>` : `<button class="phd" data-sper="${key}" aria-expanded="true">${hd}</button>`}</th>${ins(mem.map(m => `<th><span>${esc(m.name)}</span></th>`), spN.map(n => `<th><span>${esc(n)}</span></th>`)).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div></div>${txsFor(P, cur)}`;
   };
   const people = PS.map(table).join('');
-  return `<section class="view sumv">${head}<div class="stack">${fundBox}${warns}${people}</div>
+  return `<section class="view sumv">${head}<div class="stack">${fundBox}${warns}${people}</div>${qrBox()}
   </section>`;
 }
 function sumCards(S){   // trang Tổng kết (Figma 24): Quỹ chung hiện hết chi tiết, Còn trong kho liệt kê từng đồ còn bao nhiêu

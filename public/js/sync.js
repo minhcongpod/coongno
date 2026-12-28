@@ -155,7 +155,7 @@ function markShared(g){ if (g?.sid) { g.uat = Date.now(); dirtyG.add(g); } }
    - ghi kèm điều kiện "bản trên máy chủ chưa đổi"; đụng nhau thì tải lại, gộp lại, ghi lại */
 const BASE = new Map();   // sid → bản đã đồng bộ gần nhất { e: Map(id → json), m: json }
 const ej = x => JSON.stringify({ ...x, uat: 0 });
-const metaOf = g => JSON.stringify([g.name, g.avatar, g.members, { ...(g.fund || {}), adds: 0 }, g.items, g.done, g.pays, g.cuts, g.round, g.bill, g.uids, g.own]);
+const metaOf = g => JSON.stringify([g.name, g.avatar, g.members, { ...(g.fund || {}), adds: 0 }, g.items, g.done, g.pays, g.cuts, g.round, g.bill, g.uids, g.own, g.qr]);
 function setBase(g){ BASE.set(g.sid, { e: new Map([...(g.exps || []), ...(g.fund?.adds || [])].map(x => [x.id, ej(x)])), m: metaOf(g) }); }
 function stamp(g){
   const b = BASE.get(g.sid); if (!b) return; const now = Date.now(), items = [...g.exps, ...(g.fund?.adds || [])], ids = new Set(items.map(x => x.id));

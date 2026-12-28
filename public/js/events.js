@@ -209,6 +209,9 @@ document.addEventListener('click', e => {
   if (t.id === 'billShot') { closeSheet(); setTimeout(() => { const st = $('.sumv'); if (st) screenshot(0, st); }, 60); return; }
   if (t.id === 'billCopy') { const l = $('#billLinkBox').value, sel = () => { const i = $('#billLinkBox'); i.focus(); i.select(); toast('Chọn link rồi bấm Sao chép'); };
     try { navigator.clipboard.writeText(l).then(() => toast('Đã copy link'), sel); } catch(_) { sel(); } return; }
+  if (d.qrup !== undefined) { qrPick(); return; }
+  if (d.qrdel !== undefined) { confirmDlg('Xóa QR thanh toán?', 'QR sẽ không còn hiện ở Tổng kết, link bill và ảnh xuất ra.', 'data-doqrdel'); return; }
+  if (d.doqrdel !== undefined) { closeDlg(); if (canQr() && qrSet(G.id, '')) toast('Đã xóa QR thanh toán'); return; }
   if (t.id === 'dlImg') { const st = $('.sumv'); if (st) screenshot(0, st); else toast('Chưa có gì để xuất'); return; }
   if (t.matches('[data-shotcard]')) { screenshot(0, document.querySelector('.scard.lift')); return; }
   if (t.id === 'toSum') { if (!settle(G).grand) { toast('Chưa có khoản chi nào'); return; } sumEnter = true; go('sum'); return; }
