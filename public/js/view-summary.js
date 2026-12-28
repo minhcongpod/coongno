@@ -5,6 +5,27 @@ const pRange = P => { const ts = [...P.exps.map(e => e.at), ...P.adds.map(a => a
 const billSub = () => { const t = new Date(); return `${G.members.length} thành viên · ${p2(t.getDate())}/${p2(t.getMonth() + 1)}/${t.getFullYear()}`; };   // dòng dưới tên nhóm ở link bill và ảnh (POD 28/12): số thành viên · ngày xem / xuất ảnh
 const sumOpen = new Set();   // các đợt cũ đang mở xem (đợt hiện tại luôn mở, không có mũi tên)
 /* cmp = bản gọn cho link bill và ảnh xuất ra (POD 28/12): người có mọi số giống nhau gộp vào cột cuối "N người khác"; người chuyển cùng số tiền cho cùng một người gộp một dòng, không có ô tích */
+/* Chốt sổ một lần (POD 28/12): cuối trang Tổng kết, chỉ chủ nhóm thấy; không có ở link bill và ảnh. Đợt cuối đã chốt và chưa có khoản mới thì hiện Mở lại */
+function cutBox(){
+  if (BILL || !canDelG(G)) return ''; const P = periods(G), last = P[P.length - 1];
+  if (last.cut) { const t = new Date(last.cut.at); return `<div class="cutbox done"><span><i class="okc">${svg('i-check')}</i>Đã chốt sổ ${p2(t.getDate())}/${p2(t.getMonth() + 1)}</span><button data-uncut>Mở lại</button></div>`; }
+  return last.exps.length ? `<button class="cutbox" data-cutask>${svg('i-check')}Đã thu đủ, chốt sổ</button>` : '';
+}
+function cutAsk(){
+  const S = settle(G), inn = S.txs.filter(t => t.from !== FUND), out = S.txs.filter(t => t.from === FUND), sum = L => fmt(L.reduce((a, t) => a + t.amount, 0)), ppl = (L, k) => new Set(L.map(t => t[k])).size;
+  const say = [inn.length ? `${ppl(inn, 'from')} người đã chuyển đủ, tổng <b>${sum(inn)}</b>.` : '', out.length ? `Quỹ chung đã trả lại <b>${sum(out)}</b> cho ${ppl(out, 'to')} người.` : ''].filter(Boolean).join('<br>');
+  confirmDlg('Đã thu đủ, chốt sổ?', say, 'data-docut', 'Chốt sổ', 'yel');
+}
+function cutAll(){   // đánh dấu mọi khoản đã chuyển rồi đóng đợt; pays.s = id lần chốt, để Mở lại gỡ đúng các khoản này
+  const S = settle(G), now = Date.now(); G.pays = [...(G.pays || []), ...S.txs.map((t, i) => ({ id: now + i, from: t.from, to: t.to, amt: t.amount, at: now, s: now }))];
+  cutPeriod(G); const c = (G.cuts || []).slice(-1)[0]; if (c) c.s = now;
+  logAct(G, 'tx', 'Đã thu đủ, chốt sổ', { go: 'sum' }); save(); rerender(); toast('Đã chốt sổ, cả nhóm hết nợ');
+}
+function uncut(gid){
+  const g = root.groups.find(x => x.id === gid); if (!g || !canDelG(g)) return; const P = periods(g), c = P[P.length - 1].cut; if (!c) { toast('Đã có khoản mới nên không mở lại được'); return; }
+  g.cuts = g.cuts.filter(x => x.id !== c.id); if (c.s) g.pays = (g.pays || []).filter(x => x.s !== c.s);
+  g.uat = Date.now(); logAct(g, 'untx', 'Mở lại sổ', { go: 'sum' }); markShared(g); save(); if (G?.id === gid) { G = g; rerender(); }
+}
 const SHOW_TX = false;   // POD 28/12 (chiều): ẩn card Ai chuyển cho ai ở mọi trang Tổng kết. Đổi thành true là hiện lại trong app (kèm ô tích đã chuyển và tự chốt sổ)
 function sumView(cmp = !!BILL, tx = SHOW_TX && !cmp){   // tx: có card Ai chuyển cho ai không. POD 28/12: link bill và ảnh Tải ảnh không có; chỉ ảnh xuất riêng của card đó (nhấn giữ) mới có
   const head = `<header class="ghead shead">${BILL ? '' : `<button class="circ back" id="sBack" aria-label="Quay lại nhập">${svg('i-back')}</button>`}<div class="ttl3"><div class="r1"><h1>${BILL ? esc(G.name || 'Tổng kết') : 'Tổng kết'}</h1><svg class="wm" viewBox="0 0 135 27" role="img" aria-label="Coong Nợ"><use href="#i-logo"/></svg></div><span class="sub">${BILL ? billSub() : esc(G.name)}</span></div></header>`;   // chữ Tổng kết + tên nhóm căn trái, logo bên phải
@@ -81,7 +102,7 @@ function sumView(cmp = !!BILL, tx = SHOW_TX && !cmp){   // tx: có card Ai chuy�
     return `<div class="pgrp"><div class="tblw"><table class="tbl${meCol ? ' mefirst' : ''}${oth ? ' oth' : ''}"><thead><tr><th class="pth">${cur ? `<span class="phd">${hd}</span>` : `<button class="phd" data-sper="${key}" aria-expanded="true">${hd}</button>`}</th>${ins(mem.map((m, i) => oth && i === mem.length - 1 ? `<th><span>${oth} người${mem.length > 1 ? ' khác' : ''}</span></th>` : `<th><span>${esc(m.name)}</span></th>`), spN.map(n => `<th><span>${esc(n)}</span></th>`)).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div></div>${tx ? txsFor(P, cur) : ''}`;
   };
   const people = PS.map(table).join('');
-  return `<section class="view sumv">${head}<div class="stack">${fundBox}${warns}${people}</div>${typeof qrBox === 'function' ? qrBox() : ''}
+  return `<section class="view sumv">${head}<div class="stack">${fundBox}${warns}${people}</div>${cutBox()}${typeof qrBox === 'function' ? qrBox() : ''}
   </section>`;
 }
 function sumCards(S){   // trang Tổng kết (Figma 24): Quỹ chung hiện hết chi tiết, Còn trong kho liệt kê từng đồ còn bao nhiêu
