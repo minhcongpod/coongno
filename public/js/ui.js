@@ -77,7 +77,7 @@ function render(){ unlift();
   kbSync(); document.body.classList.toggle('kbbar', false); document.body.classList.toggle('barshow', view === 'form'); cmpPlace();
   if (view === 'home' && !BILL) fitWelcome();
   if (view === 'form') sizeAmts();
-  fundAnim(); animIn(before); kbSync(); if (view === 'acct') fitOname(); if (view === 'login') lgLook(adraft?.name); if (view === 'onb' || view === 'login') { fitOname(); $('#aName')?.focus({ preventScroll: true }); } if (view === 'pin') $('#pinIn')?.focus({ preventScroll: true });   // bật sẵn bàn phím để nhập tên (iPhone chỉ bật khi có chạm trước đó)
+  fundAnim(); animIn(before); kbSync(); if (view === 'cal') calAfter(); if (view === 'acct') fitOname(); if (view === 'login') lgLook(adraft?.name); if (view === 'onb' || view === 'login') { fitOname(); $('#aName')?.focus({ preventScroll: true }); } if (view === 'pin') $('#pinIn')?.focus({ preventScroll: true });   // bật sẵn bàn phím để nhập tên (iPhone chỉ bật khi có chạm trước đó)
 }
 /* POD 26/11: số Quỹ chung chạy từ số cũ tới số mới khi có người nộp vào quỹ / quỹ trả lại (hoặc quỹ đổi vì lý do khác) */
 const fundPrev = {}; let fundRun = null;   // fundRun: hiệu ứng đang chạy; trang vẽ lại giữa chừng (tích xong tự chốt sổ, đồng bộ...) thì chạy tiếp trên thẻ mới
