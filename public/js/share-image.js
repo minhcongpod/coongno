@@ -20,7 +20,7 @@ async function screenshot(eid, el){
     const ins = [...card.querySelectorAll(TXT)].map(i => { const cs = getComputedStyle(i); return { v: i.value || i.placeholder, c: cs.color, fs: cs.fontSize, fw: cs.fontWeight, ff: cs.fontFamily, fl: cs.flex, w: i.offsetWidth }; });
     const src = document.createElement('div'); let swap = null;   // trang Tổng kết và thẻ Ai chuyển cho ai: ảnh vẽ theo bản gọn (như link bill), không theo trang đang hiện
     if (view === 'sum' && el?.matches?.('.sumv')) { src.innerHTML = sumView(true); swap = src.querySelector('.stack')?.innerHTML; }
-    else if (view === 'sum' && el?.matches?.('.txcard')) { src.innerHTML = sumView(true); swap = src.querySelectorAll('.txcard')[[...document.querySelectorAll('.sumv .txcard')].indexOf(el)]?.innerHTML; }
+    else if (view === 'sum' && el?.matches?.('.txcard')) { src.innerHTML = sumView(true, true); swap = src.querySelectorAll('.txcard')[[...document.querySelectorAll('.sumv .txcard')].indexOf(el)]?.innerHTML; }
     const T0 = (swap != null ? src : card).querySelector('.tbl'), wide = Math.max(0, ...[...(swap != null ? src : card).querySelectorAll('.tbl')].map(t => t.rows[0].cells.length - 1 + (t.classList.contains('oth') ? .625 : 0)));
     card.setAttribute('data-shotroot', '');
     const tw = el && !tcd ? Math.max(0, ...[...card.querySelectorAll('.tbl')].map(t => t.scrollWidth)) : 0, nc = el && !tcd && T0 ? wide : 0, cw = el && !tcd ? Math.max(card.offsetWidth, 136 + nc * (136 + nc * 81 <= card.offsetWidth ? 81 : 64)) + 32 : Math.max(card.offsetWidth, tw + 32);   // ảnh tổng kết rộng bằng trang: giữ nguyên cỡ chữ như trên máy, bảng nhiều người thì tách thành nhiều bảng (POD 22/11)
