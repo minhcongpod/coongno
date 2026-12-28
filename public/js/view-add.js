@@ -5,7 +5,6 @@ const itemLeftX = (it, eid) => Number(it.qty) - itemUsed(G, it.id) + (((G.exps.f
 function addSheet(tab, edit){
   const mem = G.members.filter(m => !m.left), day0 = (view === 'cal' && calDay) || todayISO();
   asd = { tab, edit: null, name: '', day: day0, who: tab === 'exp' && !edit ? mem.map(m => m.id) : [], fl: [], tot: 0, use: {}, amt: {}, out: [], nw: { name: '', amt: 0 } };
-  if (tab === 'exp' && !edit && mem.length === 1) asd.fl = [{ id: mem[0].id, role: 'pay', amt: 0 }];   // POD 15/12: nhóm chỉ 1 người → người đó là người ứng tiền luôn
   if (edit && tab === 'exp') { const e = G.exps.find(x => x.id === edit); if (!e) { asd = null; return; }
     Object.assign(asd, { edit: e.id, name: e.name || '', day: isoDay(e.at), who: e.parts.filter(id => mem.some(m => m.id === id)), fl: e.flows.filter(f => f.id === FUND || isSp(f.id) || mem.some(m => m.id === f.id)).map(f => ({ ...f, ...(isSp(f.id) ? { man: true } : {}) })) });
     asd.tot = asd.fl.filter(f => f.role === 'pay').reduce(addAmt, 0);
@@ -43,9 +42,9 @@ function drawAdd(){
   const chip = (attr, v, label, on, extra = '') => `<button class="chip ${on ? 'sel' : 'dark'}" ${attr}="${v}">${esc(label)}${extra}</button>`;
   const rtg = k => `<button class="chip rtg" data-rowtgl="${k}" aria-label="Xem tất cả / thu gọn" aria-expanded="false" hidden>${svg('i-up')}</button>`;   // Figma 17/18: hàng chip xuống dòng, chip mũi tên ở cuối để xổ / thu gọn
   const ed = !!d.edit;
-  const head = `<div class="xhd"><button class="circ c44 rback" data-close aria-label="Quay lại">${svg('i-back')}</button>${ed ? `<h1>${d.ro ? (isE ? 'Chi tiết khoản chi' : 'Chi tiết góp quỹ') : isE ? 'Sửa khoản chi' : 'Sửa góp quỹ'}</h1>` : `<div class="seg" role="tablist"><button role="tab" class="${isE ? 'on' : ''}" data-atab="exp">Khoản chi</button><button role="tab" class="${isE ? '' : 'on'}" data-atab="top">Góp quỹ</button></div>`}${d.ro ? '<span class="hsp"></span>' : `<button class="circ c44 okb" id="aOk" aria-label="Lưu lại" ${addOk() ? '' : 'disabled'}>${svg('i-check')}</button>`}</div>`;   // POD 15/12: nút Lưu lại là nút ✓ vàng ở header bên phải, như trang Sửa nhóm
+  const head = `<div class="xhd"><button class="circ c44 rback" data-close aria-label="Quay lại">${svg('i-back')}</button>${ed ? `<h1>${d.ro ? (isE ? 'Chi tiết khoản chi' : 'Chi tiết góp quỹ') : isE ? 'Sửa khoản chi' : 'Sửa góp quỹ'}</h1>` : `<div class="seg" role="tablist"><button role="tab" class="${isE ? 'on' : ''}" data-atab="exp">Khoản chi</button><button role="tab" class="${isE ? '' : 'on'}" data-atab="top">Góp quỹ</button></div>`}${ed ? '<span class="hsp"></span>' : ''}</div>`;
   const nmIn = `<div class="xt"><label class="xbd" aria-label="Ngày"><b>${dd}</b><span>Th ${+mo}</span><input type="date" data-adate value="${d.day}"></label>${isE ? `<input class="xnm" id="aName2" placeholder="Nhập tên khoản chi" value="${esc(d.name)}" autocomplete="off" enterkeyhint="next" aria-label="Tên khoản chi">` : '<b class="xnm fixed">Góp quỹ</b>'}</div>`;
-  const whoR = `<div class="xr rowf" data-rowf="a:who" data-rows="2">${mem.length < 2 ? '' : chip('data-awall', 1, 'Tất cả', d.who.length === mem.length && mem.length > 0, d.who.length ? `<small>${d.who.length}</small>` : `<small>${mem.length}</small>`)}${mem.map(m => chip('data-awho', m.id, m.name, d.who.includes(m.id))).join('')}${rtg('a:who')}</div>`;
+  const whoR = `<div class="xr rowf" data-rowf="a:who" data-rows="2">${chip('data-awall', 1, 'Tất cả', d.who.length === mem.length && mem.length > 0, d.who.length ? `<small>${d.who.length}</small>` : `<small>${mem.length}</small>`)}${mem.map(m => chip('data-awho', m.id, m.name, d.who.includes(m.id))).join('')}${rtg('a:who')}</div>`;
   let c1 = `<div class="xc">${nmIn}${whoR}</div>`, c2 = '';
   if (isE) {   // Figma 510:7947: [tên, Số tiền, người ứng tiền + từng người] → [người tham gia] → [kho đồ]
     const fl = expFlows(d), auto = expAuto(d);
@@ -81,7 +80,7 @@ function drawAdd(){
   const roCards = !d.ro ? '' : (() => { const x = nmIn.replace(/<\/div>$/, `<button class="circ c44 kx" data-close aria-label="Đóng">${svg('i-x')}</button></div>`), k = c2.indexOf('<div class="xc xc2">');
     return `<div class="xc">${x}${whoR}</div>` + (isE ? c1.replace(nmIn, '') + (k >= 0 ? c2.slice(k) : '') : c2.replace('Nhập số tiền góp quỹ', 'Số tiền góp quỹ')); })();
   openSheet(d.ro ? `<div class="xcards">${roCards}</div><p class="xro">${d.edit && d.tab === 'exp' ? roNote(G.exps.find(x => x.id === d.edit)) : topNote((G.fund?.adds || []).find(x => x.id === d.edit))}</p>`
-    : `${head}<div class="xcards">${c1}${c2}</div>${ed ? `<button class="xdel" data-adel="1">${isE ? 'Xóa khoản chi' : 'Xóa khoản góp'}</button>` : ''}`);
+    : `${head}<div class="xcards">${c1}${c2}</div>${ed ? `<button class="xdel" data-adel="1">${isE ? 'Xóa khoản chi' : 'Xóa khoản góp'}</button>` : ''}<div class="xfoot"><button class="btn" id="aOk" ${addOk() ? '' : 'disabled'}>Lưu lại</button></div>`);
   $('#sheetBody').classList.add('asheet'); $('#sheetBody').classList.toggle('aro', !!d.ro); $('#sheetBody').classList.toggle('rsheet', !!d.ro);
   if (d.ro) $('#sheetBody').querySelectorAll('.xcards input').forEach(i => { i.readOnly = true; i.tabIndex = -1; });
   if (!wasOpen && !d.edit && isE) $('#aName2')?.focus({ preventScroll: true });
