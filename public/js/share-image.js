@@ -13,7 +13,7 @@ async function screenshot(eid, el){
   const tcd = !!(el?.classList?.contains('tcard') || el?.classList?.contains('kcard')), card = el || document.querySelector(`[data-exp="${eid}"]`), e = tcd ? { name: el.classList.contains('kcard') ? 'Kho-do' : 'Gop-them-quy' } : el ? { name: `Tong-ket-${G.name || ''}` } : G.exps.find(x => x.id === eid);
   if (!card || !window.html2canvas) { unlift(); toast('Không xuất được ảnh, thử lại khi có mạng'); return; }
   toast('Đang xuất ảnh…');
-  if (el?.matches?.('.sumv') && G.qr) await qrGet(G.qr);   // QR chưa tải xong thì chờ, để ảnh có đủ
+  if (el?.matches?.('.sumv') && G.qr && typeof qrGet === 'function') await qrGet(G.qr);   // QR chưa tải xong thì chờ, để ảnh có đủ
   let url = '';
   try {
     const TXT = 'input:not([type=date]):not([type=file]):not([type=checkbox])';

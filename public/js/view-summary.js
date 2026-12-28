@@ -79,7 +79,7 @@ function sumView(cmp = !!BILL){
     return `<div class="pgrp"><div class="tblw"><table class="tbl${meCol ? ' mefirst' : ''}${oth ? ' oth' : ''}"><thead><tr><th class="pth">${cur ? `<span class="phd">${hd}</span>` : `<button class="phd" data-sper="${key}" aria-expanded="true">${hd}</button>`}</th>${ins(mem.map((m, i) => oth && i === mem.length - 1 ? `<th><span>${oth} người${mem.length > 1 ? ' khác' : ''}</span></th>` : `<th><span>${esc(m.name)}</span></th>`), spN.map(n => `<th><span>${esc(n)}</span></th>`)).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div></div>${txsFor(P, cur)}`;
   };
   const people = PS.map(table).join('');
-  return `<section class="view sumv">${head}<div class="stack">${fundBox}${warns}${people}</div>${qrBox()}
+  return `<section class="view sumv">${head}<div class="stack">${fundBox}${warns}${people}</div>${typeof qrBox === 'function' ? qrBox() : ''}
   </section>`;
 }
 function sumCards(S){   // trang Tổng kết (Figma 24): Quỹ chung hiện hết chi tiết, Còn trong kho liệt kê từng đồ còn bao nhiêu
@@ -94,3 +94,5 @@ function sumCards(S){   // trang Tổng kết (Figma 24): Quỹ chung hiện h�
     return `<div class="ski"><div class="skr"><span>${esc(it.name)}</span><b class="${left > 0 ? '' : 'out'}">${fmt(left)}<i>/${fmt(tot)}</i></b></div><span class="skb"><i style="width:${(w * 100).toFixed(1)}%"></i></span></div>`; }).join('');
   return `${fund}<div class="skho"><div class="skh"><b>Kho đồ</b><small>${fmt(Math.round(val))}</small></div>${rows}</div>`;   // Figma 24: tiêu đề xám, mỗi đồ một dòng: tên · còn/tổng · thanh 70px
 }
+/* máy còn giữ index.html cũ (chưa có thẻ nạp qr.js) mà đã tải code mới: tự nạp qr.js để Tổng kết / link bill không lỗi (28/12) */
+if (typeof qrBox !== 'function') { const s = document.createElement('script'); s.src = '/js/qr.js'; s.onload = () => { if (view === 'sum' && G) rerender(); }; document.head.appendChild(s); }

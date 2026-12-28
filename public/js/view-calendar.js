@@ -1,6 +1,7 @@
 /* ================= trang nhóm: lịch, thẻ Quỹ chung + Kho đồ, tìm kiếm ================= */
 let fundOpen = false;   // thẻ Quỹ chung trên lịch đang xổ chi tiết
-/* Lịch nhóm: quỹ chung + kho đồ + lịch tuần (POD 28/12: bỏ lịch tháng, mở nhóm là thấy tuần hiện tại); bấm ngày thì liệt kê các khoản trong ngày */
+/* Lịch nhóm: quỹ chung + kho đồ + lịch. calDay có ngày = lịch tuần (mặc định khi mở nhóm: hôm nay), calDay null = lịch tháng (bấm tên tháng) */
+let calLast = null;   // ngày đang chọn trước khi mở lịch tháng
 function dayItems(S){
   const out = [];
   const me = myMember(G)?.id;
@@ -20,10 +21,16 @@ function fundLines(S){   // Figma 395:4101: góp quỹ + góp thêm gộp một 
     ...(Math.round(f.paidIn) ? [f.paidIn > 0 ? ln('Đã nộp vào quỹ', '+' + fmt(f.paidIn), 'pos') : ln('Quỹ đã trả lại', '−' + fmt(-f.paidIn), 'neg')] : []),   // POD 26/11: tiền đã tích chuyển vào / ra Quỹ chung
     ln('Đã chi', (f.spent ? '−' : '') + fmt(f.spent), 'neg')].join('');
 }
-/* Lịch tuần kiểu iPhone: hàng 7 ngày + các khoản trong ngày đang chọn; vuốt ngang ở hàng tuần để sang tuần khác */
+/* Lịch kiểu iPhone: cuộn dọc (3 tháng trước → hết năm); bấm ngày thì tuần đó trượt lên dưới hàng thứ và hiện các khoản trong ngày; vuốt ngang ở hàng tuần để sang tuần khác */
+let calST = null, calGo = null;
 const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number), t = new Date(y, m - 1, d + n); return isoDay(t); };
 const monLabel = (y, m) => `Tháng ${m + 1}${y !== new Date().getFullYear() ? ' ' + y : ''}`;
-const CAL_WEEK = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<span>${x}</span>`).join('');   // hàng tên thứ
+const CAL_BACK = 2, CAL_FWD = 2;   // lịch tháng / tuần: không giới hạn (POD 22/11). Vẽ sẵn vài tháng quanh hôm nay, cuộn tới mép thì nạp thêm 12 tháng
+let calB = CAL_BACK, calF = CAL_FWD, calOff = 0;
+const monIdx = iso => { const [y, m] = iso.split('-').map(Number); const n = new Date(); return (y - n.getFullYear()) * 12 + (m - 1 - n.getMonth()); };
+function calFit(iso){ const k = monIdx(iso); if (-k > calB) calB = -k + 1; if (k > calF) calF = k + 1; }   // đảm bảo tháng của ngày iso nằm trong lịch tháng
+function calMonths(){ const n = new Date(), out = []; for (let k = -calB; k <= calF; k++) { const d = new Date(n.getFullYear(), n.getMonth() + k, 1); out.push({ y: d.getFullYear(), m: d.getMonth() }); } return out; }
+const CAL_WEEK = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<span>${x}</span>`).join('');   // hàng tên thứ trên lịch tháng / tuần
 function fundDonut(f){   // vòng tròn vàng = phần quỹ còn lại / tổng đã góp (thẻ Quỹ chung ở trang lịch và trang Tổng kết)
   const pct = f.put ? Math.max(0, Math.min(1, f.left / f.put)) : 0, C = 2 * Math.PI * 18.15;
   return `<svg class="dn" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18.15" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="7.7"/><circle cx="22" cy="22" r="18.15" fill="none" stroke="#fc0" stroke-width="7.7" stroke-linecap="round" stroke-dasharray="${(pct * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg>`;
@@ -53,13 +60,22 @@ document.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-cq
 document.addEventListener('focusout', e => { const t = e.target; if (t.id !== 'calQ' || t.value.trim()) return; setTimeout(() => { if (calQ != null && !calQ.trim() && document.activeElement?.id !== 'calQ' && view === 'cal') { calQ = null; rerender(); } }, 150); });   // ô tìm trống mà rời ô → về lại tiêu đề tháng
 document.addEventListener('keydown', e => { if (e.target.id !== 'calQ') return; if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { calQ = null; rerender(); } });
 function calView(){
-  const S = settle(G), all = dayItems(S), td = todayISO(), sel = calDay || (calDay = td);   // luôn là lịch tuần: chưa chọn ngày thì lấy hôm nay
+  const S = settle(G), all = dayItems(S), now = new Date(), td = todayISO(), sel = calDay;
+  if (sel) calFit(sel);
   const mark = {}; all.forEach(x => { if (!x.at) return; (mark[isoDay(x.at)] ||= {})[x.dir] = 1; });
   const cell = (iso, d) => `<button class="cd ${iso === sel ? 'sel' : ''} ${iso === td ? 'today' : ''}" data-cday="${iso}" aria-label="Ngày ${d} tháng ${+iso.slice(5, 7)}"><b>${d}</b><i>${mark[iso]?.out ? '<u class="o"></u>' : ''}${mark[iso]?.in ? '<u class="g"></u>' : ''}</i></button>`;
   let title, body;
-  {
+  if (!sel) {
+    title = `<button class="cmn cmb" id="cmTitle" data-cweekv aria-label="Về lịch tuần">${monLabel(now.getFullYear(), now.getMonth())}</button>`;   // bấm lần nữa: về lịch tuần
+    body = `<div class="cwk">${CAL_WEEK}</div>
+      <div class="cscroll" id="cScroll">${calMonths().map(({ y, m }) => {
+        const lead = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate(), cells = Array(lead).fill(0).concat(Array.from({ length: dim }, (_, i) => i + 1)); while (cells.length % 7) cells.push(0);
+        const wk = []; for (let i = 0; i < cells.length; i += 7) wk.push(cells.slice(i, i + 7));
+        return `<section class="cmon" data-mon="${y}-${m}"><h3>${monLabel(y, m)}</h3>${wk.map(w => `<div class="cweek">${w.map(d => d ? cell(`${y}-${p2(m + 1)}-${p2(d)}`, d) : '<span class="cd none"></span>').join('')}</div>`).join('')}</section>`;
+      }).join('')}</div>`;
+  } else {
     const [sy, sm, sd] = sel.split('-').map(Number), dow = (new Date(sy, sm - 1, sd).getDay() + 6) % 7, mon = addDays(sel, -dow);
-    title = `<span class="cmn">${monLabel(sy, sm - 1)}</span>`;
+    title = `<button class="cmn cmb" data-cfull aria-label="Xem cả tháng">${monLabel(sy, sm - 1)}</button>`;   // POD 28/12: mặc định là lịch tuần, bấm tên tháng để ra lịch tháng
     const rows = all.filter(x => x.at && isoDay(x.at) === sel);
     body = `<div class="cwk">${CAL_WEEK}</div>
       <div class="cgrid cswipe"><div class="cweek">${[0, 1, 2, 3, 4, 5, 6].map(i => { const iso = addDays(mon, i); return cell(iso, +iso.slice(8)); }).join('')}</div></div>
@@ -73,10 +89,28 @@ function calView(){
     <div class="mcal ${calQ != null && calQ.trim() ? 'q' : ''}">${calQ != null ? `<div class="cmh csq">${ICO_SRCH}<input id="calQ" type="search" value="${esc(calQ)}" placeholder="Tìm kiếm" autocomplete="off" enterkeyhint="search" aria-label="Tìm kiếm khoản chi, góp quỹ"><button class="cqx" data-cqx aria-label="Xoá chữ tìm kiếm" ${calQ ? '' : 'hidden'}>${svg('i-x')}</button></div>` : `<div class="cmh"><span class="cmt">${title}</span><span class="cmr"><button class="ctoday" data-ctoday>Hôm nay</button><i class="cvl"></i><button class="csb" data-csearch aria-label="Tìm kiếm">${ICO_SRCH}</button></span></div>`}${body}${calQ != null ? `<div class="cscroll ctl cres" id="cRes">${calRes(calQ)}</div>` : ''}</div>
   </section>`;
 }
+function calAfter(){   // sau khi vẽ lịch: đặt vị trí cuộn của lịch tháng (mặc định tháng hiện tại, 2 tháng trước nằm phía trên)
+  const sc = $('#cScroll'); if (!sc) return;
+  const blk = k => sc.querySelector(`[data-mon="${k}"]`), n = new Date(), cur = blk(`${n.getFullYear()}-${n.getMonth()}`);
+  if (calGo && blk(calGo)) { sc.scrollTop = blk(calGo).offsetTop + calOff; calGo = null; calOff = 0; }
+  else if (calST != null) sc.scrollTop = calST;
+  else if (cur) sc.scrollTop = cur.offsetTop;
+  calTitle(sc);
+}
+function calTitle(sc){ const t = $('#cmTitle'); if (!t) return; let pick = null; sc.querySelectorAll('.cmon').forEach(b => { if (!pick && b.offsetTop + b.offsetHeight > sc.scrollTop + 40) pick = b; }); if (pick) { const [y, m] = pick.dataset.mon.split('-').map(Number); t.textContent = monLabel(y, m); } }
 document.addEventListener('wheel', e => { const sc = e.target.closest?.('.cscroll'); if (!sc || e.ctrlKey || sc.scrollHeight <= sc.clientHeight) return; e.preventDefault(); sc.scrollTop += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; }, { passive: false });   // chuột/trackpad cuộn được lịch và danh sách khoản trong ngày
+let calMore = false;
+document.addEventListener('scroll', e => { const s = e.target; if (s?.id === 'cScroll') { calST = s.scrollTop; calTitle(s); calExtend(s); } }, true);
+function calExtend(sc){   // cuộn gần mép trên / dưới lịch tháng: nạp thêm 12 tháng, giữ nguyên chỗ đang xem
+  if (calMore) return; const up = sc.scrollTop < 300, dn = sc.scrollTop + sc.clientHeight > sc.scrollHeight - 300; if (!up && !dn) return;
+  const first = [...sc.querySelectorAll('.cmon')].find(b => b.offsetTop + b.offsetHeight > sc.scrollTop); if (!first) return;
+  calMore = true; requestAnimationFrame(() => {
+    calGo = first.dataset.mon; calOff = sc.scrollTop - first.offsetTop; calST = null;
+    if (up) calB += 12; if (dn) calF += 12; rerender(); calMore = false; });
+}
 function calSlide(dir){   // vuốt ngang ở hàng tuần: dir = +1 tuần sau, -1 tuần trước (ngày đang chọn dời đúng 7 ngày)
-  if (!calDay) return; const nd = addDays(calDay, 7 * dir);   // không giới hạn tuần (POD 22/11)
-  calDay = nd; rerender();
+  if (!calDay) return; const nd = addDays(calDay, 7 * dir);   // không giới hạn tuần (POD 22/11); lịch tháng tự nới ra để chứa ngày này
+  calFit(nd); calDay = nd; rerender();
   if (RMO) return; const w = $('.cgrid .cweek'); w?.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
   $('.ctl')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 });
 }

@@ -529,7 +529,8 @@ body:has(.sumv) .bar .btn{height:50px}   /* Figma 24: 2 nút cao 50 */
 .cview > *{flex:none}.cview > .mcal{flex:1 1 auto;min-height:0}
 .mcal{margin:0 -24px;display:flex;flex-direction:column}
 .cscroll{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}.cscroll::-webkit-scrollbar{display:none}   /* không hiện thanh cuộn khi cuộn lịch (cả máy tính) */
-.cmn{white-space:nowrap}
+.cmon{padding:0 16px}.cmon h3{font-size:14px;line-height:18px;font-weight:700;color:var(--text-2);padding:16px 8px 4px}.cmon .cweek{margin-top:4px}
+.cmn{white-space:nowrap}.cmn.cmb{padding:9px 16px 9px 0;margin:-9px 0}   /* vùng bấm cao 44 */
 .cswipe{touch-action:pan-y;position:relative;z-index:1;background:var(--ink)}
 .cmh{display:flex;align-items:center;justify-content:space-between;padding:0 24px 12px;border-bottom:1px solid var(--line)}
 .cmt{display:flex;align-items:center;gap:8px}.cmt button{display:flex;align-items:center}
@@ -539,7 +540,7 @@ body:has(.sumv) .bar .btn{height:50px}   /* Figma 24: 2 nút cao 50 */
 .cwk,.cweek{display:flex}.cwk{padding:12px 16px 4px}
 .cmr{display:flex;align-items:center;gap:12px}.cvl{width:1px;height:20px;background:var(--line);display:block}.csb{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px -10px -10px;color:var(--text)}.cmh .srch{width:24px;height:24px;flex:none}
 .cmh.csq{justify-content:flex-start;gap:8px;min-height:26px}.cmh.csq .srch{color:var(--text)}.cmh.csq input{flex:1;min-width:0;background:none;border:0;outline:0;padding:0;margin:0;font:inherit;font-size:16px;line-height:20px;font-weight:700;color:var(--text);-webkit-appearance:none;appearance:none}.cmh.csq input::placeholder{color:var(--text-3);font-weight:500}.cmh.csq input::-webkit-search-cancel-button{display:none}
-.mcal.q .cwk,.mcal.q .cgrid,.mcal.q .ctl:not(.cres){display:none}.mcal:not(.q) .cres{display:none}.ctl.cres{padding-top:16px}.cqx{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px -10px 0;flex:none;color:var(--text-2)}.cqx[hidden]{display:none}.cqx svg{width:20px;height:20px}
+.mcal.q .cwk,.mcal.q #cScroll,.mcal.q .cgrid,.mcal.q .ctl:not(.cres){display:none}.mcal:not(.q) .cres{display:none}.ctl.cres{padding-top:16px}.cqx{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px -10px 0;flex:none;color:var(--text-2)}.cqx[hidden]{display:none}.cqx svg{width:20px;height:20px}
 .cview > .mcal{margin-top:8px}   /* thẻ Quỹ chung / Kho đồ cách lịch 24px (POD 22/11) */.cres .cempty .srch{width:37px;height:37px}   /* tìm kiếm: có chữ thì ẩn lịch, hiện kết quả */
 .cwk span{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--text-2)}
 .cgrid{display:flex;flex-direction:column;gap:4px;padding:4px 16px 8px}
