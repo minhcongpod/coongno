@@ -326,6 +326,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .tbl .advb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}.tbl .rlb{display:block;width:100%;text-align:left;font:inherit;color:inherit}.tbl .rlb small:not(.ta){font-size:10px;line-height:16px;font-weight:500;color:var(--text-2)}   /* dòng bấm được: mở bảng chi tiết */
 .tbl small.ta{font-size:14px;line-height:18px;font-weight:700;color:var(--yellow);white-space:nowrap}.tbl small.ta .td{display:inline-block;margin-left:4px;font-size:10px;line-height:16px;font-weight:500;color:var(--text-2);white-space:nowrap}   /* ngày xám nhỏ hơn 2 cỡ (12px); không vừa dòng thì cả cụm ' • 18/11' xuống dòng dưới */
 .tbl small{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--mute)}.tbl.mefirst tr > :nth-child(2),.tbl .me{box-shadow:inset 0 0 0 999px rgba(255,204,0,.1)}.tbl.mefirst th:nth-child(2) span,.tbl th.me span{color:var(--yellow)}   /* cột của tài khoản mình: nền vàng nhạt, tên vàng */
+.tbl.oth tr > :last-child{width:104px;min-width:104px;max-width:104px}   /* cột gộp "N người khác" (link bill, ảnh) */
 .tbl .c-g{color:var(--green)}.tbl .c-r{color:var(--red)}.tbl .c-p{color:var(--pink)}.tbl .c-m{color:var(--text-3)}
 .tbl thead tr > :first-child{border-top-left-radius:32px}.tbl tr.fin > :first-child{border-bottom-left-radius:32px;background:var(--surface-3)}
 .tbl tr.sum td{border-top:1px solid var(--line-2)}
@@ -449,6 +450,7 @@ body:has(.sumv) .bar .btn{height:50px}   /* Figma 24: 2 nút cao 50 */
 .ski{display:flex;align-items:center;gap:16px}.skr{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:18px}.skr span{color:var(--text-2);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skr b{font-weight:700;color:var(--text);font-variant-numeric:normal;white-space:nowrap}.skr b i{font-style:normal;color:inherit}   /* Figma 24: tên xám, số còn/tổng trắng */
 .skb{display:block;flex:none;width:70px;height:4px;border-radius:100px;background:var(--line);overflow:hidden}.skb i{display:block;height:100%;border-radius:100px;background:var(--yellow)}
+.txcard .tx.grp{gap:16px}.tx.grp .gp{flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:700;overflow-wrap:anywhere}.tx.grp .gp svg{display:inline-block;width:14px;height:14px;margin:0 4px;vertical-align:-2px;color:var(--mute)}.tx.grp .nb{white-space:nowrap}.tx.grp .amt{text-align:right}.tx.grp .amt small{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--text-2)}   /* link bill, ảnh: gộp người chuyển cùng số tiền */
 /* QR thanh toán: nền ảnh trắng để quét được; cao tối đa 440 (ảnh chụp cả màn hình). Không dùng object-fit: html2canvas không vẽ đúng */
 .qrbox{margin-top:-4px}
 .qrcard{background:var(--card);border-radius:32px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -497,7 +499,8 @@ body:has(.sumv) .bar .btn{height:50px}   /* Figma 24: 2 nút cao 50 */
 .gst.eq{font-size:12px;line-height:16px;font-weight:500;color:var(--text-2);flex-direction:row}   /* Hết nợ: xám (POD 22/11) */
 .gchv{width:14px;height:14px;flex:none;color:var(--text-3);transform:rotate(90deg)}
 .lnone{text-align:center;color:var(--faint);font-size:14px;font-weight:500;padding:16px 0}
-.cempty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 0 16px}.cempty .circ{width:70px;height:70px;background:var(--line);color:var(--text-3)}.cempty .circ svg{width:37px;height:37px}.cempty p{margin:0;font-size:16px;line-height:20px;font-weight:500;color:var(--text-2);text-align:center}   /* ngày trống trong lịch: giống trang chủ trống */
+.cempty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 0 16px}.cempty .circ{width:70px;height:70px;background:var(--line);color:var(--text-3)}.cempty .circ svg{width:37px;height:37px}.cempty p{margin:0;font-size:16px;line-height:20px;font-weight:500;color:var(--text-2);text-align:center}
+.cebtn{flex:none;height:44px;margin-top:8px;padding:0 24px;border-radius:100px;background:rgba(255,255,255,.1);color:var(--text);font-size:16px;line-height:20px;font-weight:700;text-align:center;transition:transform .25s var(--ease)}.cebtn:active{transform:scale(.97)}   /* POD 28/12: nút Thêm khoản chi dưới câu ngày trống: nền trắng nhạt, chữ trắng */   /* ngày trống trong lịch: giống trang chủ trống */
 .lempty{display:flex;flex-direction:column;align-items:center;gap:32px;padding-top:108px}
 .lemp1{display:flex;flex-direction:column;align-items:center;gap:12px}
 .lempty .circ{width:70px;height:70px;background:var(--line);color:var(--text-3)}.lempty .circ svg{width:37px;height:37px}
@@ -526,8 +529,7 @@ body:has(.sumv) .bar .btn{height:50px}   /* Figma 24: 2 nút cao 50 */
 .cview > *{flex:none}.cview > .mcal{flex:1 1 auto;min-height:0}
 .mcal{margin:0 -24px;display:flex;flex-direction:column}
 .cscroll{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}.cscroll::-webkit-scrollbar{display:none}   /* không hiện thanh cuộn khi cuộn lịch (cả máy tính) */
-.cmon{padding:0 16px}.cmon h3{font-size:14px;line-height:18px;font-weight:700;color:var(--text-2);padding:16px 8px 4px}.cmon .cweek{margin-top:4px}
-.cmn{white-space:nowrap}.cmn.cmb{display:flex;align-items:center;gap:8px}.cmn.cmb svg{width:20px;height:20px;flex:none}
+.cmn{white-space:nowrap}
 .cswipe{touch-action:pan-y;position:relative;z-index:1;background:var(--ink)}
 .cmh{display:flex;align-items:center;justify-content:space-between;padding:0 24px 12px;border-bottom:1px solid var(--line)}
 .cmt{display:flex;align-items:center;gap:8px}.cmt button{display:flex;align-items:center}
@@ -537,7 +539,7 @@ body:has(.sumv) .bar .btn{height:50px}   /* Figma 24: 2 nút cao 50 */
 .cwk,.cweek{display:flex}.cwk{padding:12px 16px 4px}
 .cmr{display:flex;align-items:center;gap:12px}.cvl{width:1px;height:20px;background:var(--line);display:block}.csb{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px -10px -10px;color:var(--text)}.cmh .srch{width:24px;height:24px;flex:none}
 .cmh.csq{justify-content:flex-start;gap:8px;min-height:26px}.cmh.csq .srch{color:var(--text)}.cmh.csq input{flex:1;min-width:0;background:none;border:0;outline:0;padding:0;margin:0;font:inherit;font-size:16px;line-height:20px;font-weight:700;color:var(--text);-webkit-appearance:none;appearance:none}.cmh.csq input::placeholder{color:var(--text-3);font-weight:500}.cmh.csq input::-webkit-search-cancel-button{display:none}
-.mcal.q .cwk,.mcal.q #cScroll{display:none}.mcal:not(.q) .cres{display:none}.ctl.cres{padding-top:16px}.cqx{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px -10px 0;flex:none;color:var(--text-2)}.cqx[hidden]{display:none}.cqx svg{width:20px;height:20px}
+.mcal.q .cwk,.mcal.q .cgrid,.mcal.q .ctl:not(.cres){display:none}.mcal:not(.q) .cres{display:none}.ctl.cres{padding-top:16px}.cqx{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px -10px 0;flex:none;color:var(--text-2)}.cqx[hidden]{display:none}.cqx svg{width:20px;height:20px}
 .cview > .mcal{margin-top:8px}   /* thẻ Quỹ chung / Kho đồ cách lịch 24px (POD 22/11) */.cres .cempty .srch{width:37px;height:37px}   /* tìm kiếm: có chữ thì ẩn lịch, hiện kết quả */
 .cwk span{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--text-2)}
 .cgrid{display:flex;flex-direction:column;gap:4px;padding:4px 16px 8px}
