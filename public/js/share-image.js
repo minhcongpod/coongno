@@ -35,9 +35,8 @@ async function screenshot(eid, el){
       d.querySelectorAll('[data-shotroot] svg use').forEach(u => { const sym = d.querySelector((u.getAttribute('href') || '').trim()); const sv = u.parentNode; if (!sym || !sv) return;
         const cs = d.defaultView.getComputedStyle(sv), vb = sym.getAttribute('viewBox') || '0 0 24 24', [, , vw, vh] = vb.split(/\s+/).map(Number), flip = /^matrix\(-1, 0, 0, -1/.test(cs.transform);
         sv.setAttribute('viewBox', vb); sv.innerHTML = (flip ? `<g transform="rotate(180 ${vw / 2} ${vh / 2})">` : '') + sym.innerHTML.replace(/currentColor/g, cs.color) + (flip ? '</g>' : ''); sv.querySelectorAll('[style]').forEach(x => x.removeAttribute('style')); if (flip) sv.style.transform = 'none'; });
-      if (el && !tcd) {   // ảnh tổng kết: tiêu đề = tên nhóm, dòng dưới = lúc xuất ảnh; bảng tách theo cột cho vừa bề ngang trang
-        const h1 = d.querySelector('[data-shotroot] .shead h1'), sb = d.querySelector('[data-shotroot] .shead .sub'), t = new Date(), p2 = n => String(n).padStart(2, '0');
-        const when = `${p2(t.getHours())}:${p2(t.getMinutes())} ${p2(t.getDate())}/${p2(t.getMonth() + 1)}/${t.getFullYear()}`; if (h1) h1.textContent = G.name || 'Tổng kết'; if (sb) sb.textContent = when;
+      if (el && !tcd) {   // ảnh tổng kết: tiêu đề = tên nhóm, dòng dưới = số thành viên · ngày (giống link bill); bảng tách theo cột cho vừa bề ngang trang
+        const h1 = d.querySelector('[data-shotroot] .shead h1'), sb = d.querySelector('[data-shotroot] .shead .sub'), when = billSub(); if (h1) h1.textContent = G.name || 'Tổng kết'; if (sb) sb.textContent = when;
         const inner = cw - 32;
         const root = d.querySelector('[data-shotroot]'), solo = root?.matches('.tblw');   // nhấn giữ riêng bảng thu chi → ảnh chỉ có bảng
         (solo ? [root] : [...d.querySelectorAll('[data-shotroot] .tblw')]).forEach(w => { const tb = w.querySelector('.tbl'); if (!tb || !tb.rows.length) return;
